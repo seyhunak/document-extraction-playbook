@@ -12,7 +12,7 @@
 
 Nine ways to turn documents into data you can trust. Each method gets a diagram, pseudocode, evidence and the ways it fails. It comes as a 21-page PDF, a 20-slide deck you can edit and present, an 80-second GIF of the slides and a small program that shows which check catches which error.
 
-**[Read the playbook (PDF)](Document-extraction-playbook.pdf)** · **[Download the slide deck (PPTX)](https://github.com/seyhunak/document-extraction-playbook/raw/main/Document-extraction-playbook.pptx)** · **[Open the animated version (GIF)](Document-extraction-playbook.gif)**
+**[Read the playbook (PDF)](Document-extraction-playbook.pdf)** · **[Download the slide deck (PPTX)](https://github.com/seyhunak/document-extraction-playbook/raw/main/Document-extraction-playbook.pptx)** · **[Open the animated version (GIF)](Document-extraction-playbook.gif)** · **[Read the blog post](https://seyhunakyurek.com/blog/document-extraction-playbook)**
 
 ![Animated preview of all 20 slides, from the four kinds of error through the nine methods, a worked example and a six-week plan](Document-extraction-playbook.gif)
 
