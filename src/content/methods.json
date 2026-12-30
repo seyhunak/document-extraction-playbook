@@ -1,0 +1,1774 @@
+[
+ {
+  "n": 1,
+  "h": 150,
+  "labels": [],
+  "name": "Text and rules",
+  "where": "How do you read the page?",
+  "tag": "Take the text that is already in the file, and let code find the values",
+  "title": "If the layout never changes, let code read it",
+  "lead": "Many PDFs already contain their text, so nothing has to be recognized. If the layout is fixed, a few lines of code find each value. It is cheap, fast and gives the same answer every time.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "PDF with text inside"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "p",
+    "Take out the text"
+   ],
+   [
+    334,
+    0,
+    120,
+    50,
+    "p",
+    "Rules find the values"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "Fields, same every time"
+   ],
+   [
+    334,
+    98,
+    120,
+    50,
+    "r",
+    "One rule set per layout"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     334,
+     25
+    ]
+   ],
+   [
+    [
+     454,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     394,
+     98
+    ],
+    [
+     394,
+     50
+    ]
+   ]
+  ],
+  "how": [
+   "Check first whether the file has real text, or only a picture of a page.",
+   "Write one small set of rules per layout: the label, and where the value sits.",
+   "If a rule finds nothing, send the document to another method. Never guess."
+  ],
+  "code": [
+   "text = text_layer(pdf)                       # no recognition, so no misread digits",
+   "layout = match_layout(text)                  # a known supplier, a known form",
+   "if not layout: return next_method(pdf)",
+   "fields = {f: layout.rules[f](text) for f in FIELDS}   # None if nothing matches"
+  ],
+  "chart": {
+   "title": "Printed directory entries found by each method, 1921 edition",
+   "labels": [
+    "Rules on the text",
+    "AI model on pages and text"
+   ],
+   "series": [
+    "Share"
+   ],
+   "values": [
+    [
+     97.5,
+     94.1
+    ]
+   ],
+   "hi": [
+    0
+   ],
+   "unit": "%",
+   "max": 112
+  },
+  "chartsrc": "Source: The American Medical Directory Panel, 2026.{1} About 124,000 entries, compared with a manual transcription.",
+  "evidence": "The rules were written by coding agents and then ran as plain code. This was one publication with one layout. With hundreds of layouts, rules are hard to keep up.",
+  "stat": "97.5% vs 94.1%",
+  "statText": "of 124,000 printed directory entries found by plain rules, and by an AI model that saw the pages",
+  "short": "The American Medical Directory Panel, 2026. One book, one layout, one model.",
+  "use": [
+   "The layout is fixed",
+   "The file contains real text",
+   "Volume is high"
+  ],
+  "avoid": [
+   "Every supplier has its own layout",
+   "The pages are scans",
+   "Nobody will maintain the rules"
+  ],
+  "fail": [
+   [
+    "The layout changes without notice",
+    "Count empty fields per layout, every day"
+   ],
+   [
+    "The hidden text is wrong or out of order",
+    "Compare a few values with the picture"
+   ],
+   [
+    "There are too many rule sets",
+    "Keep rules for the top layouts only"
+   ]
+  ],
+  "cost": "Almost nothing",
+  "speed": "Milliseconds",
+  "setup": "Rules per layout",
+  "best": "Forms, statements",
+  "weak": "A layout changes",
+  "notes": "Start here, because it is often forgotten. Many PDFs already contain their text. In a study that digitized a printed medical directory, a parser made of plain rules found 97.5 percent of about 124 thousand entries, and an AI model that saw the page images found 94.1 percent. The rules were written by coding agents. It was one book with one layout, so do not expect the same with hundreds of layouts."
+ },
+ {
+  "n": 2,
+  "h": 150,
+  "labels": [],
+  "name": "OCR, then extract",
+  "where": "How do you read the page?",
+  "tag": "Turn the picture into text first, then ask a model for the fields",
+  "title": "Every later step inherits the reading errors",
+  "lead": "Optical character recognition (OCR) turns a scan into text with positions. A model then picks the fields. You can look at the text in between, which makes errors easier to find.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Scan or photo"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "p",
+    "OCR reads the page"
+   ],
+   [
+    334,
+    0,
+    120,
+    50,
+    "m",
+    "Model picks the fields"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "Fields"
+   ],
+   [
+    162,
+    98,
+    120,
+    50,
+    "d",
+    "Poor page: rescan it"
+   ],
+   [
+    334,
+    98,
+    120,
+    50,
+    "r",
+    "Field list, with meanings"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     334,
+     25
+    ]
+   ],
+   [
+    [
+     454,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     222,
+     50
+    ],
+    [
+     222,
+     98
+    ]
+   ],
+   [
+    [
+     394,
+     98
+    ],
+    [
+     394,
+     50
+    ]
+   ]
+  ],
+  "how": [
+   "Straighten and clean the page, then run OCR and keep the positions.",
+   "Stop at pages that are barely readable, and ask for a better scan.",
+   "Give the model the text with its layout, so that columns stay columns."
+  ],
+  "code": [
+   "page = ocr(clean(scan))                      # words, positions, confidence",
+   "if page.confidence < READABLE: return ask_for_rescan(scan)",
+   "text = keep_layout(page)                     # columns stay columns",
+   "fields = model.extract(text, schema=FIELDS)"
+  ],
+  "chart": {
+   "title": "Highest gain in accuracy from text that keeps its layout, in percentage points",
+   "labels": [
+    "Smallest gain among models",
+    "Largest gain among models"
+   ],
+   "series": [
+    "Gain"
+   ],
+   "values": [
+    [
+     3,
+     18
+    ]
+   ],
+   "hi": [
+    1
+   ],
+   "unit": "",
+   "max": 21
+  },
+  "chartsrc": "Source: VAREX, 2026.{2} 1,777 computer-filled government forms, 20 models.",
+  "evidence": "Keeping the columns in place helped more than adding the picture. In another benchmark, answers based on the best OCR were still at least 14% behind answers based on correct text.{3}",
+  "stat": "14%",
+  "statText": "gap, at least, between answers based on the best OCR and answers based on correct text",
+  "short": "OCR Hinders RAG, 2025. 8,561 pages. Question answering, not field extraction.",
+  "use": [
+   "Pages are scans",
+   "You need word positions",
+   "You want to inspect the text"
+  ],
+  "avoid": [
+   "Handwriting matters",
+   "Meaning sits in boxes or lines",
+   "The scans are poor"
+  ],
+  "fail": [
+   [
+    "0 and O, 1 and 7 are mixed up",
+    "Check with code (7): sums, checksums, lists"
+   ],
+   [
+    "Columns run together",
+    "Use text that keeps the layout"
+   ],
+   [
+    "A bad page looks like a good one",
+    "Set a reading limit, and ask for a rescan"
+   ]
+  ],
+  "cost": "Low per page",
+  "speed": "Seconds",
+  "setup": "OCR service",
+  "best": "Clean scans",
+  "weak": "Misread digits",
+  "notes": "OCR turns the picture into text, and a model then picks the fields. The advantage is that you can look at the text in between. The disadvantage is that every later step inherits the reading errors. In one benchmark the best OCR was still at least 14 percent behind correct text when the text was used to answer questions. In another, keeping the layout of the text raised accuracy by 3 to 18 points."
+ },
+ {
+  "n": 3,
+  "h": 150,
+  "labels": [],
+  "name": "Read the page image",
+  "where": "How do you read the page?",
+  "tag": "A model that can see reads the page directly",
+  "title": "A model that sees the page can still miss what is on it",
+  "lead": "A vision model gets the picture of the page and returns the fields. It copes with stamps, tables and new layouts without rules. But there is no text in between, so its mistakes are harder to spot.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Picture of the page"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "m",
+    "Model sees the page"
+   ],
+   [
+    334,
+    0,
+    120,
+    50,
+    "p",
+    "Check the format"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "Fields"
+   ],
+   [
+    162,
+    98,
+    120,
+    50,
+    "r",
+    "Field list, with meanings"
+   ],
+   [
+    334,
+    98,
+    120,
+    50,
+    "p",
+    "OCR text, to compare"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     334,
+     25
+    ]
+   ],
+   [
+    [
+     454,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     222,
+     98
+    ],
+    [
+     222,
+     50
+    ]
+   ],
+   [
+    [
+     394,
+     98
+    ],
+    [
+     394,
+     50
+    ]
+   ]
+  ],
+  "how": [
+   "Send the page at a resolution where you can read the smallest print yourself.",
+   "Ask for the value exactly as printed. Let code convert dates and amounts.",
+   "Run OCR as well, so that you have a text to check the values against."
+  ],
+  "code": [
+   "image = render(page, dpi=200)                # can YOU read the small print?",
+   "fields = model.extract(image, schema=FIELDS, as_printed=True)",
+   "words = ocr(page)                            # only for checking",
+   "suspect = [f for f, v in fields.items() if v and v not in words]"
+  ],
+  "chart": {
+   "title": "Correct answers to seven very simple visual tasks",
+   "labels": [
+    "Average of four AI models",
+    "Best of the four",
+    "Expected of people"
+   ],
+   "series": [
+    "Share"
+   ],
+   "values": [
+    [
+     58.1,
+     77.8,
+     100.0
+    ]
+   ],
+   "hi": [
+    0
+   ],
+   "unit": "%",
+   "max": 115
+  },
+  "chartsrc": "Source: Vision language models are blind, 2024.{4} For example: do two circles overlap, which letter is circled?",
+  "evidence": "These are 2024 models and shapes, not invoices. Documents have the same traps: a ticked box, a crossed-out line, a circled option. Test those separately.",
+  "stat": "58%",
+  "statText": "average score of four AI models on visual tasks that people find easy, such as which letter is circled",
+  "short": "Vision language models are blind, 2024. Shapes, not documents. Newer models may do better.",
+  "use": [
+   "Layouts vary a lot",
+   "Tables, stamps or handwriting",
+   "OCR loses the structure"
+  ],
+  "avoid": [
+   "Tick boxes decide something",
+   "You must show where a value came from",
+   "Volume is huge and layouts are fixed"
+  ],
+  "fail": [
+   [
+    "It reads what it expects, not what is there",
+    "Compare with the OCR words, or read twice (8)"
+   ],
+   [
+    "Tick boxes and strike-outs are missed",
+    "Test them as separate fields"
+   ],
+   [
+    "Small print is blurred",
+    "Raise the resolution, or cut the page in parts"
+   ]
+  ],
+  "cost": "Higher per page",
+  "speed": "Seconds",
+  "setup": "A field list",
+  "best": "Varied layouts",
+  "weak": "Confident misreading",
+  "notes": "A vision model handles new layouts, stamps and tables without rules. But it can miss simple things. In a 2024 test with very simple shapes, four leading models averaged 58 percent, where people are expected to get everything right. Those were shapes, not documents, and newer models may do better. The lesson is to test tick boxes, strike-outs and small print separately."
+ },
+ {
+  "n": 4,
+  "h": 150,
+  "labels": [],
+  "name": "Sort and split first",
+  "where": "What if it is long or mixed?",
+  "tag": "Find out what is in the pile before you read any of it",
+  "title": "One scan can hold five documents",
+  "lead": "Documents arrive as piles: an invoice, a delivery note and an email in one file. Find where each one starts, decide its type, and only then use the field list made for that type.",
+  "nodes": [
+   [
+    0,
+    49,
+    110,
+    50,
+    "q",
+    "One file, many pages"
+   ],
+   [
+    162,
+    49,
+    120,
+    50,
+    "m",
+    "Split and name each part"
+   ],
+   [
+    334,
+    0,
+    140,
+    40,
+    "p",
+    "Invoice: 12 fields"
+   ],
+   [
+    334,
+    54,
+    140,
+    40,
+    "p",
+    "Delivery note: 6 fields"
+   ],
+   [
+    334,
+    108,
+    140,
+    40,
+    "d",
+    "Unknown: a person"
+   ],
+   [
+    543,
+    49,
+    131,
+    50,
+    "a",
+    "One record per document"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     74
+    ],
+    [
+     162,
+     74
+    ]
+   ],
+   [
+    [
+     282,
+     74
+    ],
+    [
+     334,
+     74
+    ]
+   ],
+   [
+    [
+     308,
+     74
+    ],
+    [
+     308,
+     20
+    ],
+    [
+     334,
+     20
+    ]
+   ],
+   [
+    [
+     308,
+     74
+    ],
+    [
+     308,
+     128
+    ],
+    [
+     334,
+     128
+    ]
+   ],
+   [
+    [
+     474,
+     74
+    ],
+    [
+     543,
+     74
+    ]
+   ],
+   [
+    [
+     474,
+     20
+    ],
+    [
+     508,
+     20
+    ],
+    [
+     508,
+     74
+    ]
+   ],
+   [
+    [
+     474,
+     128
+    ],
+    [
+     508,
+     128
+    ],
+    [
+     508,
+     74
+    ]
+   ]
+  ],
+  "how": [
+   "Look at each page together with the one before it, and mark where a new document starts.",
+   "Allow the answer “unknown”, and send those to a person.",
+   "Use a separate field list for each type. Never one list for everything."
+  ],
+  "code": [
+   "starts = [i for i, page in enumerate(pages) if new_document(pages[i-1:i+1])]",
+   "for doc in split(pages, starts):",
+   "    kind = classify(doc, KINDS + [\"unknown\"])",
+   "    record = extract(doc, FIELDS[kind]) if kind != \"unknown\" else ask_person(doc)"
+  ],
+  "chart": {
+   "title": "Piles of pages split without a single mistake",
+   "labels": [
+    "Older machine learning",
+    "General model, no training",
+    "Best model trained for it"
+   ],
+   "series": [
+    "Share"
+   ],
+   "values": [
+    [
+     7,
+     9,
+     80
+    ]
+   ],
+   "hi": [
+    2
+   ],
+   "unit": "%",
+   "max": 92
+  },
+  "chartsrc": "Source: Large Language Models for Page Stream Segmentation, 2024.{5} The general model saw a tenth of the test.",
+  "evidence": "Even the best model got one pile in five wrong. Nothing later can repair a wrong split: the fields are read correctly, from the wrong document.",
+  "stat": "1 in 5",
+  "statText": "piles of pages still split wrongly by the best model in one test",
+  "short": "Large Language Models for Page Stream Segmentation, 2024. Piles made from public files.",
+  "use": [
+   "Files hold several documents",
+   "Types need different fields",
+   "Mail is scanned in batches"
+  ],
+  "avoid": [
+   "Each file is one document already",
+   "There is no “unknown” type",
+   "Nobody checks the splits"
+  ],
+  "fail": [
+   [
+    "Two invoices become one",
+    "Count invoice numbers per document"
+   ],
+   [
+    "The last page goes missing",
+    "Check “page 2 of 3” with code"
+   ],
+   [
+    "A new type is forced into an old one",
+    "Allow “unknown”, and look at them weekly"
+   ]
+  ],
+  "cost": "One small call",
+  "speed": "Seconds",
+  "setup": "A list of types",
+  "best": "Scanned mail",
+  "weak": "A wrong split",
+  "notes": "Documents often arrive as piles. Find where each document starts and what type it is before you read any fields. In one study the best trained model split 80 percent of the piles perfectly, and a general model without training managed about 9 percent. A wrong split cannot be repaired later, because the fields are read correctly from the wrong document."
+ },
+ {
+  "n": 5,
+  "h": 150,
+  "labels": [],
+  "name": "Section by section",
+  "where": "What if it is long or mixed?",
+  "tag": "Ask for a few related fields at a time, from the right pages",
+  "title": "Ask for fewer fields at a time",
+  "lead": "Asking for hundreds of fields in one go is where extraction breaks. Group the fields, find the pages for each group, and ask group by group. Code puts the record together.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Long document"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "p",
+    "Find pages per group"
+   ],
+   [
+    334,
+    0,
+    120,
+    50,
+    "m",
+    "Read one group"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "One complete record"
+   ],
+   [
+    162,
+    98,
+    120,
+    50,
+    "r",
+    "Groups of 10 to 20 fields"
+   ],
+   [
+    334,
+    98,
+    120,
+    50,
+    "p",
+    "Repeat for each group"
+   ],
+   [
+    543,
+    98,
+    131,
+    50,
+    "p",
+    "Join and check totals"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     334,
+     25
+    ]
+   ],
+   [
+    [
+     454,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     222,
+     98
+    ],
+    [
+     222,
+     50
+    ]
+   ],
+   [
+    [
+     394,
+     50
+    ],
+    [
+     394,
+     98
+    ]
+   ],
+   [
+    [
+     454,
+     123
+    ],
+    [
+     543,
+     123
+    ]
+   ],
+   [
+    [
+     608,
+     98
+    ],
+    [
+     608,
+     50
+    ]
+   ]
+  ],
+  "how": [
+   "Group fields that sit together: parties, dates, amounts, lines.",
+   "Find the pages for each group first, by heading or by search.",
+   "Read long tables in parts, and count the rows against the document."
+  ],
+  "code": [
+   "for group in GROUPS:                         # parties, dates, amounts, lines",
+   "    pages = find_pages(doc, group)",
+   "    record |= extract(pages, group.fields)   # 10 to 20 fields, not 300",
+   "assert len(record.lines) == rows_on_page(doc)   # a short table is a silent error"
+  ],
+  "chart": {
+   "title": "Answers in a usable format, by what was asked for",
+   "labels": [
+    "Sports results, 12 fields",
+    "Contracts, 13 fields",
+    "CVs, 31 fields",
+    "Papers, 16 fields, long lists",
+    "Company reports, 369 fields"
+   ],
+   "series": [
+    "Share"
+   ],
+   "values": [
+    [
+     90,
+     67,
+     62,
+     39,
+     0
+    ]
+   ],
+   "hi": [
+    4
+   ],
+   "unit": "%",
+   "max": 104
+  },
+  "chartsrc": "Source: ExtractBench, 2026.{6} 35 documents, six leading models. Usable means valid format, not correct content.",
+  "evidence": "All six models failed on the 369-field list, even with the providers’ own format guarantees switched on. The long contracts, with only 13 fields, had the most correct content, although two models could not open files that long.",
+  "stat": "0%",
+  "statText": "usable answers from leading AI models when asked for 369 fields in one go",
+  "short": "ExtractBench, 2026. 35 documents. Usable format only, before checking the content.",
+  "use": [
+   "There are more than about 20 fields",
+   "Tables run over many pages",
+   "The document has clear sections"
+  ],
+  "avoid": [
+   "One value depends on the whole text",
+   "The document is one page",
+   "Groups are cut through a table"
+  ],
+  "fail": [
+   [
+    "Rows disappear from a long table",
+    "Count rows, and add up the column"
+   ],
+   [
+    "A later change overrides an earlier page",
+    "Ask for changes as a group of their own"
+   ],
+   [
+    "Two groups disagree",
+    "Read shared fields once, and compare"
+   ]
+  ],
+  "cost": "Several calls",
+  "speed": "Seconds to minutes",
+  "setup": "Groups of fields",
+  "best": "Contracts, reports",
+  "weak": "Rows go missing",
+  "notes": "The number of fields matters more than the number of pages. In one benchmark, leading models produced no usable answer at all for a list of 369 fields, and 90 percent usable answers for 12 fields. Long contracts with only 13 fields had the most correct content. So ask group by group, and count the rows of long tables, because a missing row makes no noise. The size of a group, 10 to 20 fields, is a recommendation, not a finding."
+ },
+ {
+  "n": 6,
+  "h": 150,
+  "labels": [
+   [
+    469,
+    18,
+    "Yes"
+   ],
+   [
+    402,
+    78,
+    "No"
+   ]
+  ],
+  "name": "Point to the source",
+  "where": "How do you know it is right?",
+  "tag": "Every value comes with the exact words it was taken from",
+  "title": "No quote, no value",
+  "lead": "Ask for the value, the exact words around it and the page. Code checks that the words are really there. It stops invented values, and lets a person check a field in seconds.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Document"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "m",
+    "Value, quote and page"
+   ],
+   [
+    334,
+    0,
+    120,
+    50,
+    "p",
+    "Is the quote there?"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "Value with its source"
+   ],
+   [
+    162,
+    98,
+    120,
+    50,
+    "r",
+    "“Not found” is allowed"
+   ],
+   [
+    334,
+    98,
+    120,
+    50,
+    "d",
+    "Person looks"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     334,
+     25
+    ]
+   ],
+   [
+    [
+     454,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     222,
+     98
+    ],
+    [
+     222,
+     50
+    ]
+   ],
+   [
+    [
+     394,
+     50
+    ],
+    [
+     394,
+     98
+    ]
+   ]
+  ],
+  "how": [
+   "Ask for the label and the value together, such as “Invoice date: 26 Mar 2026”.",
+   "Let code search for the quote on that page, word for word.",
+   "Allow “not found”, and say that it is a good answer."
+  ],
+  "code": [
+   "answer = model.extract(page, field)          # value, quote, page",
+   "if answer.value is None: return NOT_FOUND    # a good answer",
+   "if answer.quote not in text(answer.page): return ask_person(answer)",
+   "if label(field) not in answer.quote: return ask_person(answer)   # right place?"
+  ],
+  "chart": {
+   "title": "How well AI answers were backed by their sources",
+   "labels": [
+    "Sources that support the sentence",
+    "Sentences fully supported"
+   ],
+   "series": [
+    "Share"
+   ],
+   "values": [
+    [
+     74.5,
+     51.5
+    ]
+   ],
+   "hi": [
+    1
+   ],
+   "unit": "%",
+   "max": 86
+  },
+  "chartsrc": "Source: Evaluating Verifiability in Generative Search Engines, 2023.{7} Four AI search engines, checked by people.",
+  "evidence": "A source is a claim too, so check it with code. And a value can be on the page and still be the wrong one: in our example, this check alone caught none of the 8 values taken from the wrong place.",
+  "stat": "3 in 4",
+  "statText": "sources given by AI search engines supported the sentence they were attached to",
+  "short": "Evaluating Verifiability in Generative Search Engines, 2023. Web search, not documents.",
+  "use": [
+   "People will check some fields",
+   "Somebody may ask for proof",
+   "Fields are often absent"
+  ],
+  "avoid": [
+   "The value is worked out, not printed",
+   "The quote is never checked",
+   "The OCR text is poor"
+  ],
+  "fail": [
+   [
+    "The quote is real, but from the wrong line",
+    "Demand the label in the quote"
+   ],
+   [
+    "The value is changed on the way",
+    "Keep it as printed, and let code convert it"
+   ],
+   [
+    "“Not found” is never used",
+    "Test with documents that lack the field"
+   ]
+  ],
+  "cost": "A little more output",
+  "speed": "No extra step",
+  "setup": "A quote per field",
+  "best": "Anything reviewed",
+  "weak": "Right words, wrong line",
+  "notes": "Ask for the exact words and the page, and let code check that they are there. In a study of four AI search engines, only three quarters of the sources supported the sentence they were attached to, so do not trust a source just because it is given. Also demand the label. In our example this check caught every misread and invented value, and none of the eight values that were taken from the wrong place on the page."
+ },
+ {
+  "n": 7,
+  "h": 150,
+  "labels": [
+   [
+    400,
+    18,
+    "Yes"
+   ],
+   [
+    314,
+    78,
+    "No"
+   ]
+  ],
+  "name": "Check with code",
+  "where": "How do you know it is right?",
+  "tag": "Use what must be true: sums, dates, lists and checksums",
+  "title": "Documents contain their own answer key",
+  "lead": "An invoice adds up. An end date comes after a start date. An account number carries a checksum. Code can test all of this for free, and it does not get tired.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Extracted fields"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "p",
+    "Do the rules hold?"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "Goes on"
+   ],
+   [
+    162,
+    98,
+    120,
+    50,
+    "r",
+    "Sums, dates, lists"
+   ],
+   [
+    334,
+    98,
+    120,
+    50,
+    "d",
+    "Person sees which rule"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     222,
+     98
+    ],
+    [
+     222,
+     50
+    ]
+   ],
+   [
+    [
+     308,
+     25
+    ],
+    [
+     308,
+     123
+    ],
+    [
+     334,
+     123
+    ]
+   ]
+  ],
+  "how": [
+   "Write down what must be true inside one document.",
+   "Compare with what you already know: suppliers, orders, contracts.",
+   "Show the person which rule broke, not only that something is wrong."
+  ],
+  "code": [
+   "ok = net + tax == total and net * rate == tax",
+   "ok &= issue_date <= due_date and iban_checksum(iban)",
+   "ok &= supplier in SUPPLIERS and iban == SUPPLIERS[supplier].iban",
+   "if not ok: ask_person(doc, broken_rules)     # never “fix” the numbers to fit"
+  ],
+  "chart": {
+   "title": "Errors caught by sums, dates and checksums alone, in our example",
+   "labels": [
+    "Misread digits (5)",
+    "Wrong place (8)",
+    "Missing (2)",
+    "Invented (3)"
+   ],
+   "series": [
+    "Caught"
+   ],
+   "values": [
+    [
+     4,
+     1,
+     0,
+     0
+    ]
+   ],
+   "hi": [
+    0
+   ],
+   "unit": "",
+   "max": 6
+  },
+  "chartsrc": "From the example on page 18. Invented invoices, simulated reading. In brackets: errors of that kind.",
+  "evidence": "The rules caught four of five misread digits, and almost nothing else. An old account number passes the checksum. Only your own supplier list knows that it is old.",
+  "stat": "4 of 5",
+  "statText": "misread digits caught by simple rules in our example, and almost none of the other errors",
+  "short": "Calculated from this playbook’s example: invented invoices, simulated reading.",
+  "use": [
+   "Numbers must add up",
+   "You have a list to compare with",
+   "Mistakes move money"
+  ],
+  "avoid": [
+   "The document itself is wrong",
+   "Rounding differs per supplier",
+   "The model is told the rules"
+  ],
+  "fail": [
+   [
+    "The model adjusts numbers until they add up",
+    "Do not show it the rules, and keep the quote"
+   ],
+   [
+    "Rules flag correct documents",
+    "Allow for rounding, and review noisy rules"
+   ],
+   [
+    "Fields without a rule feel safe",
+    "List the fields that no rule covers"
+   ]
+  ],
+  "cost": "Almost nothing",
+  "speed": "Milliseconds",
+  "setup": "Rules and lists",
+  "best": "Amounts, dates, IDs",
+  "weak": "Blind to names",
+  "notes": "Documents contain their own answer key. In our invented example, sums, dates and checksums caught four of the five misread digits, but only one of the eight values taken from the wrong place, and none of the missing or invented ones. An old bank account passes the checksum. That is why you compare with your own supplier list. And do not tell the model which rules you check, or it may adjust the numbers to fit."
+ },
+ {
+  "n": 8,
+  "h": 150,
+  "labels": [
+   [
+    506,
+    18,
+    "Yes"
+   ],
+   [
+    506,
+    142,
+    "No"
+   ]
+  ],
+  "name": "Read it twice",
+  "where": "How do you know it is right?",
+  "tag": "Two different methods read the page, and code compares them",
+  "title": "Agreement helps only if the two readers differ",
+  "lead": "Read the document with two methods that fail differently, such as rules on text and a vision model. Where they agree, go on. Where they differ, a person looks.",
+  "nodes": [
+   [
+    0,
+    49,
+    110,
+    50,
+    "q",
+    "Document"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "p",
+    "OCR text and rules"
+   ],
+   [
+    162,
+    98,
+    120,
+    50,
+    "m",
+    "Model sees the page"
+   ],
+   [
+    334,
+    49,
+    120,
+    50,
+    "p",
+    "Same value?"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "Goes on"
+   ],
+   [
+    543,
+    98,
+    131,
+    50,
+    "d",
+    "Person decides"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     74
+    ],
+    [
+     136,
+     74
+    ],
+    [
+     136,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     110,
+     74
+    ],
+    [
+     136,
+     74
+    ],
+    [
+     136,
+     123
+    ],
+    [
+     162,
+     123
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     308,
+     25
+    ],
+    [
+     308,
+     74
+    ],
+    [
+     334,
+     74
+    ]
+   ],
+   [
+    [
+     282,
+     123
+    ],
+    [
+     308,
+     123
+    ],
+    [
+     308,
+     74
+    ],
+    [
+     334,
+     74
+    ]
+   ],
+   [
+    [
+     454,
+     74
+    ],
+    [
+     500,
+     74
+    ],
+    [
+     500,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     454,
+     74
+    ],
+    [
+     500,
+     74
+    ],
+    [
+     500,
+     123
+    ],
+    [
+     543,
+     123
+    ]
+   ]
+  ],
+  "how": [
+   "Choose methods that differ in kind, not two runs of one model.",
+   "Do not show the second reader the first answer.",
+   "Compare values after code has brought them to the same format."
+  ],
+  "code": [
+   "a = rules(ocr(page)); b = vision_model(page)       # different kinds of reader",
+   "for f in FIELDS:",
+   "    if same(a[f], b[f]): accept(f, a[f])",
+   "    else: ask_person(f, a[f], b[f])                # shown side by side"
+  ],
+  "chart": {
+   "title": "Printed directory entries found, 1921 edition",
+   "labels": [
+    "AI model alone",
+    "Rules alone",
+    "Both combined"
+   ],
+   "series": [
+    "Share"
+   ],
+   "values": [
+    [
+     94.1,
+     97.5,
+     98.3
+    ]
+   ],
+   "hi": [
+    2
+   ],
+   "unit": "%",
+   "max": 113
+  },
+  "chartsrc": "Source: The American Medical Directory Panel, 2026.{1} Two different methods, combined.",
+  "evidence": "Combining two kinds of reader helped a little. Two AI models are less independent than they look: when both were wrong, they gave the same wrong answer 60% of the time in one test.{8}",
+  "stat": "60%",
+  "statText": "of the time, two AI models that were both wrong gave the same wrong answer in one test",
+  "short": "Correlated Errors in Large Language Models, 2025. Over 350 models, multiple-choice questions.",
+  "use": [
+   "A mistake is expensive",
+   "You have two kinds of reader",
+   "People can settle differences"
+  ],
+  "avoid": [
+   "It is the same model twice",
+   "Most fields would differ",
+   "Speed matters most"
+  ],
+  "fail": [
+   [
+    "Both make the same mistake",
+    "Use different kinds of reader, and sample (9)"
+   ],
+   [
+    "Formats differ, not values",
+    "Bring dates and amounts to one format first"
+   ],
+   [
+    "People always pick the same reader",
+    "Hide which one said what"
+   ]
+  ],
+  "cost": "Twice the reading",
+  "speed": "Seconds",
+  "setup": "A second method",
+  "best": "Payments, contracts",
+  "weak": "Shared mistakes",
+  "notes": "Two readers help if they fail differently. In the directory study, combining plain rules with an AI model raised the share of entries found from 97.5 to 98.3 percent. But two AI models are not as independent as they look. In a test of over 350 models, when two were both wrong they gave the same wrong answer 60 percent of the time. So combine different kinds of reader, and keep a random sample."
+ },
+ {
+  "n": 9,
+  "h": 150,
+  "labels": [],
+  "name": "Review single fields",
+  "where": "What about the rest?",
+  "tag": "A person sees the doubtful field, not the whole document",
+  "title": "Send people fields, not documents",
+  "lead": "Send a person the few fields that failed a check, each beside its place on the page. Add a random sample of fields that passed. Every correction becomes a test case.",
+  "nodes": [
+   [
+    0,
+    0,
+    110,
+    50,
+    "q",
+    "Fields that failed"
+   ],
+   [
+    162,
+    0,
+    120,
+    50,
+    "p",
+    "Show value and place"
+   ],
+   [
+    334,
+    0,
+    120,
+    50,
+    "d",
+    "Person corrects it"
+   ],
+   [
+    543,
+    0,
+    131,
+    50,
+    "a",
+    "Record goes on"
+   ],
+   [
+    0,
+    98,
+    110,
+    50,
+    "q",
+    "Sample of the rest"
+   ],
+   [
+    334,
+    98,
+    120,
+    50,
+    "r",
+    "Correction and reason"
+   ],
+   [
+    543,
+    98,
+    131,
+    50,
+    "p",
+    "New test case"
+   ]
+  ],
+  "edges": [
+   [
+    [
+     110,
+     25
+    ],
+    [
+     162,
+     25
+    ]
+   ],
+   [
+    [
+     282,
+     25
+    ],
+    [
+     334,
+     25
+    ]
+   ],
+   [
+    [
+     454,
+     25
+    ],
+    [
+     543,
+     25
+    ]
+   ],
+   [
+    [
+     110,
+     123
+    ],
+    [
+     222,
+     123
+    ],
+    [
+     222,
+     50
+    ]
+   ],
+   [
+    [
+     394,
+     50
+    ],
+    [
+     394,
+     98
+    ]
+   ],
+   [
+    [
+     454,
+     123
+    ],
+    [
+     543,
+     123
+    ]
+   ]
+  ],
+  "how": [
+   "Show the field, the picture around it and the reason it is here.",
+   "For the most serious fields, let the person type the value without seeing the first one.",
+   "Add a random sample of passed fields, and count what the checks missed."
+  ],
+  "code": [
+   "queue = failed_fields + random.sample(passed_fields, PER_WEEK)",
+   "for f in queue:",
+   "    value = person.type_in(crop(f)) if serious(f) else person.confirm(f, crop(f))",
+   "    log(f, value, reason); tests.add(f, value)     # corrections become tests"
+  ],
+  "chart": {
+   "title": "Data-entry errors, compared with typing everything twice",
+   "labels": [
+    "Typed twice and compared",
+    "Typed once, checked by eye"
+   ],
+   "series": [
+    "Times"
+   ],
+   "values": [
+    [
+     1,
+     30.6
+    ]
+   ],
+   "hi": [
+    1
+   ],
+   "unit": "",
+   "max": 35
+  },
+  "chartsrc": "Source: Barchard and Pace, 2011.{9} 195 students, 30 data sheets each. Errors when typed twice = 1.",
+  "evidence": "Checking by eye left about 30 times as many errors as typing twice, and was not clearly better than typing once. Looking is not the same as checking.",
+  "stat": "30 times",
+  "statText": "as many errors when typed data was checked by eye instead of typed twice and compared",
+  "short": "Barchard and Pace, 2011. 195 students typing data sheets.",
+  "use": [
+   "Some fields fail a check",
+   "The page can be shown",
+   "Corrections are kept"
+  ],
+  "avoid": [
+   "People review whole documents",
+   "The queue outgrows the team",
+   "Nobody samples passed fields"
+  ],
+  "fail": [
+   [
+    "People click “correct” by reflex",
+    "Let them type serious fields, and plant errors"
+   ],
+   [
+    "Only failed fields are seen",
+    "Always add a random sample"
+   ],
+   [
+    "The same correction comes back",
+    "Fix the field list or the rule"
+   ]
+  ],
+  "cost": "Seconds per field",
+  "speed": "Minutes to hours",
+  "setup": "A review screen",
+  "best": "What the checks flag",
+  "weak": "Clicking by reflex",
+  "notes": "Do not send people whole documents. Send the doubtful field with the picture around it. In a study with 195 students, checking typed data by eye left about 30 times as many errors as typing it twice, and was not significantly better than typing it once. So for the most serious fields, let the person type the value without seeing the first answer. And always add a random sample of fields that passed."
+ }
+]
